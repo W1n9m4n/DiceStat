@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111b26">
+<title>Dice Balance Lab – Alpha 2.1</title>
+<meta name="description" content="Würfel auf statistische Gleichverteilung prüfen – mit lokaler Kameradatenerfassung.">
+<style>
+:root{color-scheme:dark;--bg:#0e151d;--panel:#17222e;--panel2:#1d2b37;--line:#30404d;--fg:#f0f3f5;--muted:#a6b5c3;--accent:#69e0b7;--accent2:#35b28e;--warn:#ffd38b;--red:#ff9b9b;--radius:17px}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation;color:var(--fg);border:1px solid var(--line);border-radius:11px;background:var(--panel2);padding:11px 15px;font-weight:650}button:hover{border-color:var(--accent)}button:active{transform:translateY(1px)}button:disabled{opacity:.42;cursor:default}button.primary{color:#092a21;background:var(--accent);border-color:var(--accent)}button.ghost{background:transparent}button.danger{color:var(--red)}button.compact{font-size:.875rem;padding:8px 11px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}input,select{color:var(--fg);background:#101a24;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}select{appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.4rem,4vw,2rem);line-height:1.15;letter-spacing:-.04em}h2{font-size:1.2rem;letter-spacing:-.02em}h3{font-size:1rem}small,.small{font-size:.84rem;color:var(--muted)}.muted{color:var(--muted)}.wrap{max-width:1180px;margin:auto;padding:20px 20px 40px}.header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:13px;background:var(--accent);color:#08241c;font-size:30px;display:grid;place-items:center;flex:none}.eyebrow{font-size:.81rem;color:var(--muted);margin-top:5px}.privacy{font-size:.83rem;color:var(--accent);white-space:nowrap;display:flex;gap:8px;align-items:center} .privacy:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.session{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:18px}.field{display:grid;gap:5px;flex:1;min-width:130px}.field label{font-size:.875rem;color:var(--muted);font-weight:550}.session .field:first-child{max-width:370px}.session .target{max-width:175px}.layout{display:grid;grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);gap:17px;align-items:start}.left,.right{display:grid;gap:15px;min-width:0}.panel{background:var(--panel);border:1px solid #293946;border-radius:var(--radius);padding:19px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.video-box{position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#20303d 0%,#101820 72%);height:clamp(260px,43vw,345px);border:1px solid #324350;border-radius:13px;isolation:isolate}.video-box video,.video-box canvas.overlay{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}.video-box video{display:none}.video-box.active video{display:block}.video-box .overlay{pointer-events:none;display:none}.video-box.active .overlay{display:block}.placeholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;gap:11px}.placeholder .camera-icon{margin:auto;display:grid;place-items:center;width:60px;height:48px;border:2px solid #607787;border-radius:10px;color:#8da4b6;font-size:28px}.video-box.active .placeholder{display:none}.focus{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(72%,225px);aspect-ratio:1;border:2px dashed #7e9aaa88;border-radius:14px;pointer-events:none}.active .focus{display:none}.camera-status{margin:11px 0;display:flex;align-items:center;gap:9px;min-height:27px;font-size:.92rem;color:var(--muted)}.camera-status:before{content:"";width:8px;height:8px;border-radius:50%;background:#738393;flex:none}.camera-status.good:before{background:var(--accent)}.camera-status.wait:before{background:var(--warn)}.camera-status.error{color:var(--red)}.camera-actions{display:flex;gap:8px;flex-wrap:wrap}.camera-actions button:first-child{flex:1}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.check{display:flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer;line-height:1.4}.check input{accent-color:var(--accent);width:19px;height:19px;flex:none}.pending{border:1px solid var(--accent2);background:#17352f;border-radius:12px;margin-top:12px;padding:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pending[hidden]{display:none}.pending .value{font-size:1.35rem;font-weight:750;margin-right:auto}.manual-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.die-button{padding:10px 2px 6px;display:grid;justify-items:center;gap:5px;font-size:.78rem;color:var(--muted);background:#101a24;min-height:65px}.die-button:hover{background:#1b3a32;color:var(--accent)}.die{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:34px;height:34px;border-radius:8px;background:#dfe9e8;padding:5px;gap:2px;box-shadow:0 2px 2px #0005}.pip{width:6px;height:6px;border-radius:50%;background:#192b35;align-self:center;justify-self:center;visibility:hidden}.pip.on{visibility:visible}.manual-footer{margin-top:11px;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}.button-row{display:flex;gap:8px;flex-wrap:wrap}.counter{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:6px 0 11px}.count{font-size:3.1rem;font-weight:800;letter-spacing:-.07em;font-variant-numeric:tabular-nums;line-height:1}.count-denom{font-size:1.13rem;font-weight:500;letter-spacing:0;color:var(--muted)}.progress{height:8px;border-radius:100px;background:#0e1720;overflow:hidden}.progress>div{height:100%;background:var(--accent);width:0;transition:width .2s}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}.metric{border:1px solid var(--line);background:#13202a;padding:12px;border-radius:11px;min-width:0}.metric .label{font-size:.81rem;color:var(--muted)}.metric .number{font-size:1.5rem;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.result{border-left:3px solid var(--line);background:#111c26;padding:12px 14px;border-radius:9px;line-height:1.45}.result.ok{border-color:var(--accent)}.result.warn{border-color:var(--warn)}.result.bad{border-color:var(--red)}.result strong{display:block;margin-bottom:3px}.result p{font-size:.875rem;color:var(--muted)}.legend{font-size:.8rem;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:8px}.legend i{width:22px;border-top:2px dashed var(--warn)}.bars{display:grid;gap:12px;margin-bottom:9px}.bar-row{display:grid;grid-template-columns:36px 1fr 48px 56px;gap:9px;align-items:center;font-variant-numeric:tabular-nums}.bar-row .die{width:32px;height:32px}.bar-bg{height:20px;background:#101922;border-radius:5px;position:relative}.bar-fill{height:100%;background:#57c7a6;border-radius:5px;transition:width .15s}.bar-expected{position:absolute;height:30px;top:-5px;border-right:2px dashed var(--warn)}.bar-n{text-align:right;font-size:.95rem;font-weight:700}.bar-pct{text-align:right;font-size:.84rem;color:var(--muted)}.history{display:flex;flex-direction:column;max-height:250px;overflow:auto;gap:1px}.history-entry{display:grid;grid-template-columns:50px 38px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #2a3945;font-size:.875rem}.history-entry strong{font-size:1.08rem}.history-entry time{color:var(--muted)}.history-entry .source{color:var(--muted);font-size:.8rem}.history-entry select{padding:5px 22px 5px 7px;font-size:.85rem}.empty{color:var(--muted);padding:12px 0;font-size:.9rem}.foot{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}.instructions{padding:14px 18px;font-size:.93rem;color:var(--muted)}details summary{color:var(--fg);font-weight:650;cursor:pointer}details ol{padding-left:22px;margin:10px 0 0}details li+li{margin-top:6px}.toast{position:fixed;bottom:20px;left:50%;width:max-content;max-width:calc(100% - 30px);transform:translateX(-50%);background:#234338;border:1px solid #5ec5a1;box-shadow:0 6px 30px #0008;color:var(--fg);border-radius:10px;padding:10px 16px;z-index:10;font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s}.toast.show{opacity:1}.section-text{font-size:.875rem;color:var(--muted)}.history-head{margin-bottom:5px}.session-tools{display:flex;gap:8px}.header-brand{min-width:0}@media(max-width:760px){.wrap{padding:14px 12px 30px}.header{margin-bottom:17px}.layout{grid-template-columns:1fr}.panel{padding:15px}.session .field:first-child{max-width:none}.session .target{max-width:130px}.privacy{font-size:0}.privacy:before{width:8px;height:8px}.manual-grid{gap:6px}.video-box{height:310px}.session-tools{width:100%}.session-tools button{flex:1}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.count{font-size:2.8rem}}
+@media(max-width:360px){.panel{padding:12px}.manual-grid{gap:4px}.die-button .die{width:29px;height:29px}.pip{width:5px;height:5px}.bar-row{grid-template-columns:32px 1fr 35px 48px;gap:6px}.controls{grid-template-columns:1fr}}
+
+/* Capture-first layout: all frequent roll actions stay directly below the video. */
+.capture-panel{padding:16px}
+.capture-head{margin-bottom:10px;align-items:center}
+.capture-head h2{line-height:1.2}
+.capture-head .small{margin-top:2px;word-break:break-word}
+.capture-counter{font-variant-numeric:tabular-nums;font-weight:650;color:var(--accent);line-height:1.25;text-align:right;font-size:.95rem;flex:none}
+.capture-panel .video-box{height:clamp(230px,36vw,340px)}
+.capture-panel .placeholder{padding:16px;gap:9px}
+.capture-panel .placeholder .camera-icon{width:49px;height:39px;font-size:23px}
+.capture-panel .placeholder .primary{justify-self:center;z-index:2;min-height:44px}
+.capture-panel .camera-status{margin:8px 0 6px;min-height:24px}
+.quick-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 9px}
+.quick-head h3{font-size:.92rem;font-weight:650}
+.quick-head .small{font-variant-numeric:tabular-nums;text-align:right}
+.capture-panel .manual-grid{gap:8px}
+.capture-panel .die-button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90px;padding:8px 4px 5px;gap:4px;background:#233544;border-color:#435968;color:var(--fg);font-size:1.15rem;font-weight:750;line-height:1.1}
+.capture-panel .die-button:hover{background:#1b3d35;color:var(--accent);border-color:var(--accent)}
+.capture-panel .die-button:active{background:#2c705e;border-color:var(--accent);transform:scale(.97)}
+.capture-panel .die-button .die{width:43px;height:43px;padding:5px;border-radius:9px}
+.capture-panel .die-button .pip{width:8px;height:8px}
+.quick-actions{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin-top:8px}
+.quick-actions button{min-height:48px;font-size:1rem}
+.quick-actions .undo-button{background:#243744;border-color:#526979;color:#e9f1f5}
+.quick-actions .undo-button span{font-size:1.25em;line-height:1;margin-right:5px}
+.capture-panel .pending{margin-top:5px;margin-bottom:8px;padding:8px;gap:6px}
+.capture-panel .pending .value{font-size:1.1rem}
+.capture-panel .pending button{min-height:44px;padding:7px 10px;font-size:.9rem}
+.settings-panel{padding:15px 16px}
+.settings-panel summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:650;list-style:none}
+.settings-panel summary::-webkit-details-marker{display:none}
+.settings-panel summary:after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 2px 3px 4px;flex:none}
+.settings-panel[open] summary:after{transform:rotate(225deg);margin-top:6px}
+.settings-panel summary .small{margin-left:auto;text-align:right;font-weight:400}
+.settings-content{margin-top:15px}
+.settings-content .session{margin-bottom:0}
+.settings-content .session .field:first-child{max-width:none}
+.session-divider{height:1px;background:var(--line);margin:18px 0 15px}
+@media(max-width:760px){
+ .wrap{padding:10px 10px 26px}.header{margin-bottom:12px}.brand{gap:9px}.logo{width:37px;height:37px;font-size:25px;border-radius:10px}
+ .eyebrow{display:none}.header h1{font-size:1.45rem}
+ .layout{gap:12px}.left,.right{gap:12px}
+ .capture-panel{padding:12px}
+ .capture-panel .video-box{height:clamp(196px,31vh,275px);height:clamp(196px,31svh,275px)}
+ .capture-panel .manual-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .capture-panel .die-button{flex-direction:row;gap:10px;min-height:61px;padding:6px;font-size:1.4rem}
+ .capture-panel .die-button .die{width:41px;height:41px}
+ .capture-panel .camera-status{font-size:.85rem}
+ .quick-actions button{min-height:46px}
+ .quick-head{margin:6px 0 7px}
+ .capture-head .small{font-size:.8rem}
+ .settings-panel summary .small{font-size:.78rem}
+ .settings-content .session .field:first-child{min-width:120px}
+}
+@media(max-width:360px){
+ .capture-panel .die-button{gap:7px;min-height:58px}.capture-panel .die-button .die{width:36px;height:36px}.capture-panel .die-button .pip{width:7px;height:7px}
+ .capture-head h2{font-size:1.06rem}.capture-counter{font-size:.85rem}
+ .settings-panel summary .small{display:none}
+}
+
+
+.alpha-label{font-size:.64rem;letter-spacing:0;font-weight:650;vertical-align:middle;white-space:nowrap;border:1px solid #536a74;border-radius:6px;padding:3px 6px;color:var(--accent)}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px;background:#101922;margin-bottom:12px}
+.mode-tabs button{min-height:44px;background:transparent;border-color:transparent;padding:7px 10px;color:var(--muted)}
+.mode-tabs button.selected{background:#294439;border-color:#487e66;color:var(--accent)}
+.layout.calibrating{grid-template-columns:minmax(0,650px);justify-content:center}
+.cal-profile-row{display:flex;align-items:end;gap:8px;margin-bottom:7px}.cal-profile-row .field{flex:1}
+.cal-profile-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:end;margin-bottom:13px}.cal-profile-tools .field{flex:1;min-width:145px}.cal-profile-tools button{min-height:38px}
+.cal-instruction{font-size:.88rem;color:var(--muted);margin:7px 0}
+#calControls{padding:9px 10px;background:#13212a;border:1px solid #384e5b;border-radius:10px;margin-bottom:9px}
+#calBg{width:100%;min-height:40px}
+.cal-prediction{background:#1d3430;color:var(--accent);margin-top:7px;border-radius:8px;padding:7px 9px;font-weight:650;font-size:.92rem}
+.cal-model{margin-top:13px;padding-top:13px;border-top:1px solid var(--line);display:grid;gap:10px}
+.cal-counts{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.cal-count{display:grid;gap:4px;justify-items:center;align-content:center;padding:8px 2px;background:#101922;border:1px solid var(--line);border-radius:9px;font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--muted)}
+.cal-count .die{width:28px;height:28px;padding:4px;gap:1px}.cal-count .pip{width:5px;height:5px}
+.cal-count.complete{border-color:var(--accent2);background:#17372e;color:var(--accent)}.cal-count.partial{border-color:#9c7946;color:var(--warn)}
+.cal-actions{display:grid;grid-template-columns:1fr 1.3fr;gap:7px}.cal-actions button{min-height:46px;font-size:.9rem}
+.learned-field{display:grid;gap:8px;margin-top:10px}.key-count{font-size:.68rem;color:var(--muted);font-weight:550;line-height:1}.layout.calibrating .die-button{flex-wrap:wrap}.layout.calibrating .key-count{flex-basis:100%;text-align:center}
+@media(max-width:760px){.header h1{font-size:1.28rem}.alpha-label{font-size:.65rem}.mode-tabs{margin-bottom:10px}.cal-profile-tools .field{min-width:135px}.cal-counts{gap:4px}.cal-count{font-size:.69rem;padding:6px 1px}.cal-count .die{width:25px;height:25px}.cal-count .pip{width:4px;height:4px}.cal-actions{grid-template-columns:1fr}.cal-profile-tools button{font-size:.78rem}}
+
+
+/* In-page administration dialogs work in embedded browsers as well as Safari. */
+.admin-dialog{color:var(--fg);background:var(--panel);border:1px solid #536a74;border-radius:var(--radius);width:min(440px,calc(100% - 28px));max-height:calc(100% - 24px);padding:19px;box-shadow:0 12px 55px #0009;overflow:auto}
+.admin-dialog::backdrop{background:#060d16b8}
+.admin-dialog form{display:grid;gap:14px}
+.admin-dialog h2{font-size:1.2rem;line-height:1.3}
+.admin-dialog p{color:var(--muted);overflow-wrap:anywhere}
+.admin-dialog .field{min-width:0}
+.admin-dialog input{width:100%;font-size:16px;min-height:46px}
+.admin-dialog .dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.admin-dialog .dialog-actions button{min-height:48px}
+.admin-dialog button.destructive{color:#281011;background:var(--red);border-color:var(--red)}
+
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="header"><div class="brand"><div class="logo" aria-hidden="true">⚄</div><div class="header-brand"><h1>Dice Balance Lab <span class="alpha-label">Alpha 2.1</span></h1><p class="eyebrow">Würfeltest mit Kamera & Statistik</p></div></div><div class="privacy" title="Kamera und Auswertung laufen nur auf deinem Gerät">Lokal & privat</div></header>
+<div class="layout" id="layout">
+<div class="left">
+<section class="panel capture-panel">
+<div class="mode-tabs" aria-label="Arbeitsmodus"><button id="testTab" class="selected" aria-pressed="true">Würfeltest</button><button id="trainTab" aria-pressed="false">Kalibrieren</button></div>
+<div id="calSetup" hidden>
+ <div class="cal-profile-row"><div class="field"><label for="calProfile">Würfelprofil</label><select id="calProfile"></select></div><button id="calNew" class="compact">+ Neu</button></div>
+ <div class="cal-profile-tools"><button id="calRename" class="compact ghost">Umbenennen</button><button id="calDelete" class="compact danger ghost">Löschen</button><div class="field"><label for="calCrop">Bildausschnitt</label><select id="calCrop"><option value="auto">Automatisch</option><option value="fixed">Fester Mittelpunkt</option></select></div></div>
+</div>
+<div class="panel-head capture-head"><div><h2>Kamera-Erfassung</h2><p class="small" id="activeSeries">Würfel 1</p></div><span class="capture-counter" id="scanTotal">0 / 600 · W6</span></div>
+<div class="video-box" id="videoBox">
+<video id="video" playsinline muted></video><canvas class="overlay" id="overlay"></canvas><div class="focus"></div>
+<div class="placeholder"><span class="camera-icon" aria-hidden="true">◉</span><strong>Würfel im Kamerabereich platzieren</strong><button class="primary" id="startQuick">Kamera starten</button></div>
+</div>
+<div class="camera-status" id="cameraStatus" role="status">Kamera ausgeschaltet</div>
+<div id="calControls" hidden>
+ <p class="cal-instruction" id="calInstruction">Entferne den Würfel und nimm die leere Unterlage auf.</p>
+ <button id="calBg" class="compact ghost" disabled>Leere Unterlage aufnehmen</button>
+ <div class="cal-prediction" id="calPrediction" hidden></div>
+</div>
+<div class="pending" id="pending" hidden><span class="value">Erkannt: <span id="candidate">–</span></span><button id="accept" class="primary">Übernehmen</button><button id="reject">Verwerfen</button></div>
+<div class="quick-head"><h3 id="entryHeading">Augenzahl eintragen</h3><span id="last" class="small" aria-live="polite">Noch kein Wurf</span></div>
+<div class="manual-grid" id="manual"></div>
+<div class="quick-actions"><button class="undo-button" id="undo"><span aria-hidden="true">↶</span> Undo</button><button class="ghost" id="rearm" disabled>Neu erfassen</button></div>
+<div id="calModel" class="cal-model" hidden>
+ <h3>Lernbeispiele je Augenzahl</h3><div id="calCounts" class="cal-counts"></div>
+ <p class="small" id="calValidation"></p>
+ <div class="cal-actions"><button id="calValidate" class="ghost" disabled>Erkennung prüfen</button><button id="calUse" class="primary" disabled>Profil zum Würfeltest nutzen</button></div>
+ <p class="small">Kalibrierungs- und Prüfwürfe werden nicht in die Balance-Statistik eingerechnet.</p>
+</div>
+</section>
+<details class="panel settings-panel" id="settings">
+<summary>Einstellungen <span class="small">Kamera, Testserie &amp; Erkennung</span></summary>
+<div class="settings-content">
+<div class="camera-actions"><button class="primary" id="start">Kamera starten</button></div>
+<div class="controls"><div class="field"><label for="polarity">Würfeltyp</label><select id="polarity"><option value="marble" selected>Marmoriert, helle Augen</option><option value="light">Hell, dunkle Augen</option><option value="dark">Dunkel, helle Augen</option><option value="learned">Gelerntes Profil</option></select></div><div class="field"><label for="auto">Erfassungsmodus</label><select id="auto"><option value="confirm">Mit Bestätigung</option><option value="auto">Automatisch</option></select></div></div>
+<div class="field" id="sensitivityField" style="margin-top:10px"><label for="sensitivity">Farbempfindlichkeit</label><select id="sensitivity"><option value="0">Standard</option><option value="-2">Höher · fehlende Augen</option><option value="2">Niedriger · Reflexe erkannt</option></select></div><div class="field" id="shadowField" style="margin-top:10px"><label for="shadowMode">Schattenkorrektur</label><select id="shadowMode"><option value="on">Aktiv · bestätigen bei Schatten</option><option value="off">Aus</option></select></div><div id="learnedField" hidden class="learned-field"><div class="field"><label for="learnedProfile">Aktives Würfelprofil</label><select id="learnedProfile"></select></div><p class="small" id="learnedInfo"></p><label class="check"><input type="checkbox" id="learnCorrections" checked> Aus manuellen Kamerakorrekturen lernen</label></div><p class="small" style="margin-top:10px" id="diceHint">Für deine dunkel marmorierten Würfel: helle, einfarbige Unterlage und möglichst gleichmäßiges Licht. Seitliche Augen werden anhand ihrer Form aussortiert.</p>
+<div class="session-divider"></div>
+<section class="session" aria-label="Testserie">
+<div class="field"><label for="session">Testserie / Würfel</label><select id="session"></select></div>
+<div class="field target"><label for="target">Zielwürfe</label><select id="target"><option value="100">100</option><option value="300">300</option><option value="600">600</option><option value="1000">1.000</option><option value="3000">3.000</option><option value="6000">6.000</option></select></div>
+<div class="session-tools"><button id="new" class="ghost">+ Neue Serie</button><button id="rename" class="ghost">Umbenennen</button></div></section>
+</div></details>
+<details class="panel instructions"><summary>So funktioniert die Erkennung</summary><ol><li>Handy fest ausrichten, Kamera senkrecht nach unten. Einen einzelnen W6 auf einer kontrastierenden matten Unterlage nutzen.</li><li>Würfel vollständig im eingeblendeten Quadrat platzieren. Bei hellem Würfel dunkle Unterlage verwenden; bei dunklem oder marmoriertem Würfel helle.</li><li>Im Modus „Marmoriert“ unterscheidet die App helle Augen zusätzlich anhand ihrer Farbe und geometrischen Anordnung. Zuerst mit Bestätigung einige Würfe testen. Funktioniert die Erkennung zuverlässig, auf „Automatisch“ umstellen. Die Schattenkorrektur verlangt bei erkanntem Helligkeitsverlauf weiterhin eine Bestätigung, damit fehlerhafte Ergebnisse den Test nicht verfälschen.</li><li>Nach einer Erfassung wartet die App auf sichtbare Bewegung oder das Entfernen des Würfels. Danach den nächsten Wurf im Quadrat ausruhen lassen. Bei Bedarf „Neu erfassen“ drücken.</li></ol></details>
+</div>
+<div class="right" id="testOnly">
+<section class="panel"><div class="panel-head"><h2>Testergebnis</h2><span class="small">Gleichverteilung (W6)</span></div><div class="counter"><div class="count"><span id="total">0</span><span class="count-denom" id="countDenom"> / 600</span></div><span class="small" id="progressLabel">0 % des Ziels</span></div><div class="progress" role="progressbar" aria-label="Zielwürfe"><div id="progress"></div></div><div class="metrics"><div class="metric"><div class="label">Chi-Quadrat (χ²)</div><div class="number" id="chi">–</div></div><div class="metric"><div class="label">p-Wert</div><div class="number" id="pvalue">–</div></div><div class="metric"><div class="label">Durchschnitt (Soll: 3,50)</div><div class="number" id="mean">–</div></div><div class="metric"><div class="label">Größte Abweichung</div><div class="number" id="deviation">–</div></div></div><div class="result" id="result"><strong>War­tet auf Würfe</strong><p>Für eine aussagekräftige Auswertung sind viele unabhängige Würfe erforderlich.</p></div></section>
+<section class="panel"><div class="panel-head"><h2>Augenverteilung</h2></div><div class="legend"><i></i> Soll: 16,67 % pro Seite</div><div class="bars" id="bars"></div><p class="small" id="expectedText">Erwartete Anzahl je Seite: –</p></section>
+<section class="panel"><div class="panel-head history-head"><h2>Letzte Würfe</h2><button class="compact ghost" id="csv">CSV exportieren</button></div><div class="history" id="history"></div><div class="foot"><span class="small">Letzte 30 Einträge · Werte korrigierbar</span><button class="compact danger ghost" id="clear">Serie löschen</button></div></section>
+<details class="panel instructions"><summary>Wie ist der p-Wert zu verstehen?</summary><p style="margin-top:10px">Der Chi-Quadrat-Anpassungstest vergleicht die sechs beobachteten Häufigkeiten mit den erwarteten Häufigkeiten eines fairen W6. Unter 30 Würfen wird kein p-Wert angezeigt. Bei 600 Würfen werden 100 Treffer je Seite erwartet.</p><p style="margin-top:9px">Lege die Zielzahl vorher fest. p &lt; 0,05 am Ende ist ein statistischer Hinweis auf eine Abweichung; p ≥ 0,05 beweist keine Fairness. Auch ein fairer Würfel kann zufällig auffallen. Wiederholtes Zwischenprüfen und selektives Abbrechen verzerren den Test. Unabhängige Würfe und fehlerfreie Erfassung sind Voraussetzung.</p></details>
+</div></div>
+<footer class="foot"><span class="small">Keine Uploads · Keine API-Schlüssel · Daten bleiben in diesem Browser · <a href="../" style="color:var(--accent)">DiceStat (bisherige App)</a></span><button class="ghost compact" id="source">HTML-Datei speichern</button></footer>
+</main><div class="toast" id="toast" role="status"></div>
+
+<dialog id="adminDialog" class="admin-dialog" aria-labelledby="adminTitle" aria-describedby="adminMessage">
+ <form id="adminForm" novalidate>
+  <h2 id="adminTitle"></h2>
+  <p id="adminMessage"></p>
+  <div class="field" id="adminNameField" hidden><label for="adminName">Name</label><input id="adminName" type="text" maxlength="80" autocomplete="off" enterkeyhint="done"></div>
+  <div class="dialog-actions"><button type="button" class="ghost" id="adminCancel">Abbrechen</button><button type="submit" class="primary" id="adminSubmit">Speichern</button></div>
+ </form>
+</dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+const adminDialog=$("adminDialog");
+let adminAction=null,adminFocus=null,adminNameMode=false;
+function closeAdmin(){
+ if(!adminDialog.open)return;
+ adminAction=null;
+ adminDialog.close();
+ if(adminFocus?.isConnected&&!adminFocus.disabled)adminFocus.focus({preventScroll:true});
+ adminFocus=null;
+}
+function openAdmin({title,message="",name,submit="Speichern",danger=false,action}){
+ if(adminDialog.open)return;
+ adminFocus=document.activeElement;adminAction=action;adminNameMode=name!==undefined;
+ $("adminTitle").textContent=title;
+ $("adminMessage").textContent=message;
+ $("adminMessage").hidden=!message;
+ $("adminNameField").hidden=!adminNameMode;
+ $("adminName").value=adminNameMode?name:"";
+ $("adminSubmit").textContent=submit;
+ $("adminSubmit").className=danger?"destructive":"primary";
+ $("adminSubmit").disabled=adminNameMode&&!$("adminName").value.trim();
+ adminDialog.showModal();
+ if(adminNameMode){$("adminName").focus();$("adminName").select()}else $("adminCancel").focus();
+}
+$("adminName").addEventListener("input",()=>{$("adminSubmit").disabled=adminNameMode&&!$("adminName").value.trim()});
+$("adminCancel").onclick=closeAdmin;
+adminDialog.addEventListener("cancel",e=>{e.preventDefault();closeAdmin()});
+$("adminForm").onsubmit=e=>{
+ e.preventDefault();if(!adminAction||!adminDialog.open)return;
+ const value=adminNameMode?$("adminName").value.trim():"";
+ if(adminNameMode&&!value)return;
+ const action=adminAction;closeAdmin();action(value);
+};
+
+const fmt=(n,d=0)=>n.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const patterns=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+function makeDie(n){const die=document.createElement("span");die.className="die";die.setAttribute("aria-hidden","true");for(let i=0;i<9;i++){let pip=document.createElement("span");pip.className="pip"+(patterns[n].includes(i)?" on":"");die.appendChild(pip)}return die}
+const KEY="dice-balance-lab-v1";
+function newSeries(name){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,target:600,rolls:[]}}
+let database;try{database=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!database||!Array.isArray(database.series)||!database.series.length){const series=newSeries("Würfel 1");database={active:series.id,series:[series]}}
+let series=database.series.find(s=>s.id===database.active)||database.series[0];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(database))}catch(e){toast("Speichern fehlgeschlagen – bitte CSV exportieren.")}}
+let toastTimer;function toast(t){$("toast").textContent=t;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1700)}
+function addRoll(n,source){if(!Number.isInteger(n)||n<1||n>6)return;series.rolls.push({n,source,at:new Date().toISOString()});save();render();if(source==="camera"){if(navigator.vibrate)navigator.vibrate(45);toast("Wurf "+series.rolls.length+": "+n)}}
+function options(){let elem=$("session");elem.replaceChildren();for(const s of database.series){const o=document.createElement("option");o.value=s.id;o.textContent=s.name;elem.appendChild(o)}elem.value=series.id;$("target").value=String(series.target);$("activeSeries").textContent=series.name}
+function choose(s){series=s;database.active=s.id;options();save();resetDetection();render();if(calibrating)updateProfileUI()}
+$("session").onchange=()=>choose(database.series.find(s=>s.id===$("session").value));
+$("new").onclick=()=>openAdmin({title:"Neue Testserie",message:"Für einen weiteren Würfel oder einen neuen Test.",name:"Würfel "+(database.series.length+1),submit:"Anlegen",action:name=>{const s=newSeries(name);database.series.push(s);choose(s);toast("Testserie angelegt")}});
+$("rename").onclick=()=>{const target=series;openAdmin({title:"Testserie umbenennen",name:target.name,action:name=>{target.name=name;options();save();if(calibrating)updateProfileUI();toast("Testserie umbenannt")}})};
+$("target").onchange=()=>{series.target=Number($("target").value);save();render();if(calibrating)updateProfileUI()};
+$("undo").onclick=()=>{if(calibrating){undoCalibration();return}if(!series.rolls.length)return;const r=series.rolls.pop(),record=rollImageCache.get(r);if(record?.sampleId){const p=profilesDB.profiles.find(p=>p.id===record.profile);if(p){p.samples=p.samples.filter(s=>s.id!==record.sampleId);p.checks=[];saveProfiles();updateProfileUI()}}rollImageCache.delete(r);save();render();toast("Wurf "+r.n+" entfernt")};
+$("clear").onclick=()=>{const target=series;openAdmin({title:"Testserie löschen?",message:"Die Testserie „"+target.name+"“ mit "+target.rolls.length+(target.rolls.length===1?" Wurf":" Würfen")+" wird endgültig gelöscht. Kalibrierungsprofile bleiben erhalten.",submit:"Serie löschen",danger:true,action:()=>{database.series=database.series.filter(s=>s!==target);for(const r of target.rolls)rollImageCache.delete(r);if(!database.series.length)database.series.push(newSeries("Würfel 1"));choose(database.series[0]);toast("Testserie gelöscht")}})};
+for(let n=1;n<=6;n++){const b=document.createElement("button");b.className="die-button";b.setAttribute("aria-label",n+" eintragen");b.appendChild(makeDie(n));const num=document.createElement("span");num.textContent=n;b.appendChild(num);const count=document.createElement("span");count.className="key-count";count.hidden=true;b.appendChild(count);b.onclick=()=>handleLabel(n);$("manual").appendChild(b)}
+function erfc(x){const t=1/(1+0.3275911*x);return t*(0.254829592+t*(-0.284496736+t*(1.421413741+t*(-1.453152027+t*1.061405429))))*Math.exp(-x*x)}
+function chiP(x){if(x===0)return 1;const a=x/2;return Math.max(0,Math.min(1,erfc(Math.sqrt(a))+2*Math.sqrt(a)*Math.exp(-a)/Math.sqrt(Math.PI)*(1+2*a/3)))}
+function stats(rolls){const c=[0,0,0,0,0,0];for(const r of rolls)c[r.n-1]++;const total=rolls.length;const expected=total/6;const chi=total?c.reduce((x,k)=>x+(k-expected)**2/expected,0):0;return {c,total,expected,chi,p:chiP(chi),mean:total?c.reduce((sum,k,i)=>sum+k*(i+1),0)/total:0,deviation:total?Math.max(...c.map(k=>Math.abs(k/total-1/6)*100)):0}}
+function render(){
+ const {c,total,expected,chi,p,mean,deviation}=stats(series.rolls);
+ $("scanTotal").textContent=fmt(total)+" / "+fmt(series.target);$("total").textContent=fmt(total);$("countDenom").textContent=" / "+fmt(series.target);const progress=Math.min(100,total/series.target*100);$("progressLabel").textContent=fmt(total/series.target*100,1)+" % des Ziels";$("progress").style.width=progress+"%";$("progress").parentElement.setAttribute("aria-valuenow",String(Math.round(progress)));
+ $("chi").textContent=total?fmt(chi,2):"–";$("pvalue").textContent=total>=30?(p<0.0001?"< 0,0001":fmt(p,4)):"–";$("mean").textContent=total?fmt(mean,2):"–";$("deviation").textContent=total?fmt(deviation,2)+" pp":"–";$("expectedText").textContent="Erwartete Anzahl je Seite: "+(total?fmt(expected,1):"–");
+ const res=$("result");let title,detail,cls="";
+ if(total<30){title="Noch zu wenige Würfe";detail="Der Test benötigt mindestens fünf erwartete Treffer pro Seite (30 Würfe). Für kleine Abweichungen sind deutlich mehr nötig."}
+ else if(total<series.target){title="Zwischenergebnis";detail="Zielzahl noch nicht erreicht. Erst nach "+fmt(series.target)+" vorab festgelegten Würfen beurteilen.";cls="warn"}
+ else if(p<0.05){title="Statistisch auffällig";detail="Die Verteilung weicht auf dem 5 %-Niveau von einer Gleichverteilung ab. Prüfe Erkennungsfehler und wiederhole den Test unabhängig.";cls="bad"}
+ else{title="Kein signifikanter Unterschied";detail="Auf dem 5 %-Niveau keine statistisch signifikante Abweichung. Das ist kein Beweis, dass der Würfel fair ist.";cls="ok"}
+ if(total>series.target)detail+=" Die Zielzahl wurde überschritten; bei nachträglicher Verlängerung ist die Aussage nur explorativ.";
+ res.className="result "+cls;res.replaceChildren();let strong=document.createElement("strong"),para=document.createElement("p");strong.textContent=title;para.textContent=detail;res.append(strong,para);
+ const max=Math.max(1/6,...c.map(k=>total?k/total:0))*1.12;const bars=$("bars");bars.replaceChildren();c.forEach((v,i)=>{const row=document.createElement("div");row.className="bar-row";row.setAttribute("aria-label","Augenzahl "+(i+1)+": "+v+" Treffer");row.appendChild(makeDie(i+1));const bg=document.createElement("div");bg.className="bar-bg";const fill=document.createElement("div");fill.className="bar-fill";fill.style.width=(total?v/total/max*100:0)+"%";const line=document.createElement("div");line.className="bar-expected";line.style.left=(1/6/max*100)+"%";bg.append(fill,line);let num=document.createElement("div"),pct=document.createElement("div");num.className="bar-n";num.textContent=fmt(v);pct.className="bar-pct";pct.textContent=total?fmt(v/total*100,1)+" %":"0 %";row.append(bg,num,pct);bars.appendChild(row)});
+ const hist=$("history");hist.replaceChildren();const start=Math.max(0,total-30);for(let i=total-1;i>=start;i--){const r=series.rolls[i],entry=document.createElement("div");entry.className="history-entry";let nr=document.createElement("span"),value=document.createElement("strong"),src=document.createElement("span"),select=document.createElement("select");nr.textContent="#"+(i+1);nr.className="muted";value.textContent=r.n;src.className="source";src.textContent=(r.source==="camera"?"Kamera":r.source==="corrected"?"Korrigiert":"Manuell")+" · "+new Date(r.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"});select.setAttribute("aria-label","Wurf "+(i+1)+" korrigieren");for(let n=1;n<=6;n++){const o=document.createElement("option");o.value=n;o.textContent=n;select.append(o)}select.value=r.n;select.onchange=()=>{const n=Number(select.value),record=rollImageCache.get(r);if(record&&profilesDB.learnCorrections!==false&&n!==r.n){const p=profilesDB.profiles.find(p=>p.id===record.profile);if(p){if(record.sampleId)p.samples=p.samples.filter(s=>s.id!==record.sampleId);const sample=addTraining(p,n,record.patch);record.sampleId=sample?.id||null;saveProfiles();updateProfileUI();if(sample)toast("Korrektur gelernt · Profil neu prüfen")}}r.n=n;r.source="corrected";save();render()};entry.append(nr,value,src,select);hist.append(entry)}
+ if(!total){let e=document.createElement("div");e.className="empty";e.textContent="Noch keine Ergebnisse aufgezeichnet.";hist.append(e)}$("last").textContent=total?"Letzter Wurf: "+series.rolls.at(-1).n:"Noch kein Wurf";$("undo").disabled=!total;$("csv").disabled=!total;
+}
+function download(data,name,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+$("csv").onclick=()=>{const safe=series.name.replace(/[^\p{L}\p{N}_ -]/gu,"_");let rows=["Wurf;Augenzahl;Quelle;Zeitpunkt",...series.rolls.map((r,i)=>[i+1,r.n,r.source,r.at].join(";"))];download("\ufeff"+rows.join("\r\n"),safe+".csv","text/csv;charset=utf-8")};
+$("source").onclick=async()=>{try{const result=await fetch(location.href,{cache:"no-cache"});if(!result.ok)throw Error();download(await result.text(),"dice-balance-lab-alpha2.html","text/html;charset=utf-8");toast("HTML-Datei exportiert")}catch(e){toast("Quelltext konnte nicht geladen werden.")}};
+/* Lightweight computer vision: contrast segmentation, connected components, pip geometry. */
+const W=224,H=224;
+const work=document.createElement("canvas");work.width=W;work.height=H;const ctx=work.getContext("2d",{willReadFrequently:true});
+function threshold(data){const bins=new Uint32Array(256);let sum=0;for(const value of data){bins[value]++;sum+=value}const n=data.length;let count=0,s=0,score=-1,best=128;for(let i=0;i<256;i++){count+=bins[i];s+=i*bins[i];if(count===0||count===n)continue;const sep=count*(n-count)*(s/count-(sum-s)/(n-count))**2;if(sep>score){score=sep;best=i}}return best}
+function components(mask,w,h){const seen=new Uint8Array(mask.length),q=new Int32Array(mask.length),list=[];for(let i=0;i<mask.length;i++){if(!mask[i]||seen[i])continue;let head=0,tail=1;q[0]=i;seen[i]=1;let minX=w,maxX=0,minY=h,maxY=0,sx=0,sy=0;while(head<tail){const k=q[head++],x=k%w,y=(k/w)|0;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);sx+=x;sy+=y;const ns=[x>0?k-1:-1,x<w-1?k+1:-1,y>0?k-w:-1,y<h-1?k+w:-1];for(const j of ns)if(j>=0&&mask[j]&&!seen[j]){seen[j]=1;q[tail++]=j}}list.push({area:tail,x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1,cx:sx/tail,cy:sy/tail})}return list}
+function geometry(pips,body){if(pips.length===0||pips.length>6)return false;const n=pips.length,cx=body.x+body.w/2,cy=body.y+body.h/2,size=(body.w+body.h)/2;
+ const distance=(a,b)=>Math.hypot(a.cx-b.cx,a.cy-b.cy);
+ if(n===1)return Math.hypot(pips[0].cx-cx,pips[0].cy-cy)<size*.22;
+ const sx=pips.reduce((a,p)=>a+p.cx,0)/n,sy=pips.reduce((a,p)=>a+p.cy,0)/n;if(Math.hypot(sx-cx,sy-cy)>size*.22)return false;
+ const centre=pips.filter(p=>Math.hypot(p.cx-sx,p.cy-sy)<size*.14).length;
+ if(n===3||n===5){if(centre!==1)return false}else if(centre!==0)return false;
+ if(n===2)return distance(pips[0],pips[1])>size*.3;
+ if(n===3){const outer=pips.filter(p=>Math.hypot(p.cx-sx,p.cy-sy)>=size*.14);return distance(outer[0],outer[1])>size*.35}
+ return true;
+}
+function detect(gray,polarity){let data=gray;if(polarity==="dark"){data=new Uint8Array(gray.length);for(let i=0;i<gray.length;i++)data[i]=255-gray[i]}let t=threshold(data),lo=0,hi=0,nlo=0,nhi=0;for(const v of data){if(v<=t){lo+=v;nlo++}else{hi+=v;nhi++}}if(!nlo||!nhi||hi/nhi-lo/nlo<38)return null;t=(hi/nhi+lo/nlo)/2;
+ const mask=new Uint8Array(data.length);for(let i=0;i<data.length;i++)mask[i]=data[i]>t?1:0;
+ const candidates=components(mask,W,H).filter(b=>b.w>=32&&b.h>=32&&b.w/b.h>.68&&b.w/b.h<1.46&&b.area>=b.w*b.h*.43&&b.area<=W*H*.80&&b.x>2&&b.y>2&&b.x+b.w<W-2&&b.y+b.h<H-2).sort((a,b)=>b.area-a.area);
+ if(candidates.length!==1)return null;const body=candidates[0],bw=body.w,bh=body.h,faceArea=bw*bh;
+ const local=new Uint8Array(faceArea);let sum=0,count=0;for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const val=data[(body.y+y)*W+body.x+x];if(val>t){sum+=val;count++}}
+ const faceMean=sum/Math.max(1,count),pipThresh=Math.min(faceMean-26,(faceMean+lo/nlo)/2+12);
+ for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)local[y*bw+x]=data[(body.y+y)*W+body.x+x]<pipThresh?1:0;
+ const pips=components(local,bw,bh).filter(p=>{const aspect=p.w/p.h,fill=p.area/(p.w*p.h);return p.area>=Math.max(6,faceArea*.0022)&&p.area<=faceArea*.068&&p.w>=3&&p.h>=3&&aspect>.64&&aspect<1.56&&fill>.48&&p.x>1&&p.y>1&&p.x+p.w<bw-1&&p.y+p.h<bh-1}).map(p=>({...p,cx:p.cx+body.x,cy:p.cy+body.y,x:p.x+body.x,y:p.y+body.y}));
+ if(pips.length>1){let areas=pips.map(p=>p.area);if(Math.max(...areas)/Math.min(...areas)>2.8)return null}
+ if(pips.length<1||pips.length>6||!geometry(pips,body))return null;
+ return {value:pips.length,pips,body};
+}
+/* Colour- and shape-based detector for cream pips on dark marbled dice.
+   The colour baseline is measured from the surrounding tray each frame. */
+const marblePatterns=[[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-.58,-1],[.58,-1],[-.58,0],[.58,0],[-.58,1],[.58,1]]];
+function quantileHist(hist,q){let sum=0;for(const x of hist)sum+=x;let k=0;for(let i=0;i<hist.length;i++){k+=hist[i];if(k>=Math.max(1,sum*q))return i}return 0}
+function morph(mask,dilate,times){for(let iter=0;iter<times;iter++){const out=new Uint8Array(mask.length);for(let y=1;y<H-1;y++){let i=y*W+1;for(let x=1;x<W-1;x++,i++){out[i]=dilate?(mask[i]|mask[i-1]|mask[i+1]|mask[i-W]|mask[i+W]):(mask[i]&mask[i-1]&mask[i+1]&mask[i-W]&mask[i+W])}}mask=out}return mask}
+function patternFit(pips,body){
+ const n=pips.length;if(n<1||n>6)return false;
+ const s=Math.min(body.w,body.h),r=pips.reduce((a,p)=>a+Math.sqrt(p.area/Math.PI),0)/n;
+ const mx=pips.reduce((a,p)=>a+p.cx,0)/n,my=pips.reduce((a,p)=>a+p.cy,0)/n;
+ // Shadow may shift the body centre, so allow a generous margin.
+ if(Math.hypot(mx-(body.x+body.w/2),my-(body.y+body.h/2))>s*.45)return false;
+ if(n===1)return true;
+ const dist=(a,b)=>Math.hypot(a.cx-b.cx,a.cy-b.cy);
+ if(n===2){const d=dist(pips[0],pips[1]);return d>=r*4.65&&d>=s*.27&&d<=s*.91}
+ const pts=marblePatterns[n];let best=Infinity,ia=0,ib=1,dmax=0;
+ for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const d=Math.hypot(pts[b][0]-pts[a][0],pts[b][1]-pts[a][1]);if(d>dmax){dmax=d;ia=a;ib=b}}
+ const tx=pts[ib][0]-pts[ia][0],ty=pts[ib][1]-pts[ia][1],den=tx*tx+ty*ty;
+ for(let a=0;a<n;a++)for(let b=0;b<n;b++){if(a===b)continue;const dx=pips[b].cx-pips[a].cx,dy=pips[b].cy-pips[a].cy;
+ const u=(dx*tx+dy*ty)/den,v=(dy*tx-dx*ty)/den,scale=Math.hypot(u,v);
+ if(scale<s*.115||scale>s*.56||scale<r*1.35)continue;
+ let maxErr=0,used=0;
+ for(const [x,y] of pts){const xx=x-pts[ia][0],yy=y-pts[ia][1],px=pips[a].cx+u*xx-v*yy,py=pips[a].cy+v*xx+u*yy;
+ let nearest=-1,mind=Infinity;for(let i=0;i<n;i++){if(used&(1<<i))continue;const d=Math.hypot(px-pips[i].cx,py-pips[i].cy);if(d<mind){mind=d;nearest=i}}
+ if(nearest<0){maxErr=Infinity;break}used|=1<<nearest;maxErr=Math.max(maxErr,mind/scale);}
+ best=Math.min(best,maxErr)}
+ return best<(n===3?.34:.45);
+}
+function detectMarble(gray,chroma,sensitivity=0){
+ if(!chroma)return null;
+ const hist=new Uint32Array(256),chist=new Uint32Array(511),border=Math.round(W*.13);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(x<border||x>=W-border||y<border||y>=H-border)hist[gray[y*W+x]]++}
+ const bg=quantileHist(hist,.85);
+ if(bg<100)return null; // use a light neutral tray
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(x>=border&&x<W-border&&y>=border&&y<H-border)continue;const i=y*W+x;if(Math.abs(gray[i]-bg)<=8)chist[chroma[i]+255]++}
+ const bgChroma=quantileHist(chist,.50)-255;
+ const dark=new Uint8Array(gray.length);for(let i=0;i<gray.length;i++)dark[i]=gray[i]<bg-32?1:0;
+ const candidates=components(dark,W,H).filter(b=>Math.min(b.w,b.h)>=26&&Math.max(b.w,b.h)/Math.min(b.w,b.h)<2.1&&b.area>b.w*b.h*.30&&b.area<W*H*.80)
+ .map(b=>({...b,rank:b.area*(1-.6*Math.min(1,Math.hypot(b.x+b.w/2-W/2,b.y+b.h/2-H/2)/W))})).sort((a,b)=>b.rank-a.rank);
+ if(!candidates.length)return null;
+ const body=candidates[0],sz=Math.min(body.w,body.h),pad=3;
+
+ // Detect pigment rather than glare. Multiple nearby thresholds help when
+ // exposure or the phone's automatic white balance fluctuates.
+ const results=[];
+ for(const thresholdDelta of [5,3.8,6.6]){
+  let mask=new Uint8Array(gray.length);
+  const delta=Math.max(2.2,thresholdDelta*bg/200+sensitivity);
+  for(let y=Math.max(1,body.y-pad);y<Math.min(H-1,body.y+body.h+pad);y++)for(let x=Math.max(1,body.x-pad);x<Math.min(W-1,body.x+body.w+pad);x++){
+   const i=y*W+x;mask[i]=gray[i]>bg-70&&gray[i]<bg+16&&chroma[i]>bgChroma+delta?1:0
+  }
+  const opening=Math.max(1,Math.round(sz/110)),closing=Math.max(1,Math.round(sz/60));
+  mask=morph(morph(morph(morph(mask,false,opening),true,opening),true,closing),false,closing);
+  let pips=components(mask,W,H).filter(p=>p.area>=Math.max(9,sz*sz*.0028)&&p.area<=sz*sz*.065&&Math.min(p.w,p.h)>=Math.max(3,sz*.045)&&Math.max(p.w,p.h)/Math.min(p.w,p.h)<1.70&&p.area/(p.w*p.h)>.40);
+  if(pips.length){const sizes=pips.map(p=>p.area).sort((a,b)=>a-b),mid=sizes[Math.floor(sizes.length/2)];pips=pips.filter(p=>p.area>=mid*.37&&p.area<=mid*2.7)}
+  if(pips.length&&patternFit(pips,body))results.push({value:pips.length,pips,body});
+ }
+ if(!results.length)return null;
+ const counts={};for(const r of results)counts[r.value]=(counts[r.value]||0)+1;
+ const best=results.slice().sort((a,b)=>counts[b.value]-counts[a.value])[0];
+ // Don't automatically guess if the thresholds return competing valid faces.
+ if(Object.keys(counts).length>1&&counts[best.value]<2)return null;
+ return {...best,votes:counts[best.value]};
+}
+
+function lightingProfile(gray,axis){
+ const prof=new Float32Array(W),hist=new Uint16Array(256),edge=18;
+ for(let i=0;i<W;i++){
+  hist.fill(0);
+  for(let j=0;j<edge;j++){
+   const k1=axis===0?j*W+i:i*W+j,k2=axis===0?(H-1-j)*W+i:i*W+W-1-j;
+   hist[gray[k1]]++;hist[gray[k2]]++;
+  }
+  prof[i]=quantileHist(hist,.90)
+ }
+ // Ignore very local glints or neighbouring shadows at the edge.
+ const smooth=new Float32Array(W);
+ for(let i=0;i<W;i++){const vals=[];for(let j=Math.max(0,i-12);j<=Math.min(W-1,i+12);j++)vals.push(prof[j]);vals.sort((a,b)=>a-b);smooth[i]=vals[Math.floor(vals.length/2)]}
+ const first=Array.from(smooth.slice(0,30)).sort((a,b)=>a-b)[15],last=Array.from(smooth.slice(-30)).sort((a,b)=>a-b)[15],delta=last-first;
+ let monotonic=0;for(let i=10;i<W-10;i+=10)if(Math.sign(delta)*(smooth[i+10]-smooth[i-10])>=-3)monotonic++;
+ return {smooth,delta,monotonic,first,last};
+}
+function shadowCorrect(gray,chroma){
+ const a=lightingProfile(gray,0),b=lightingProfile(gray,1);
+ const p=Math.abs(a.delta)>Math.abs(b.delta)?a:b;
+ const axis=p===a?0:1;
+ if(Math.abs(p.delta)<15||p.monotonic<17)return null;
+ const reference=Math.max(p.first,p.last);
+ if(reference<120)return null;
+ const g=new Uint8Array(gray.length),c=new Int16Array(gray.length);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let estimated=p.smooth[axis===0?x:y];estimated=Math.max(Math.min(p.first,p.last)*.95,Math.min(reference,estimated));const gain=Math.min(2.2,reference/Math.max(1,estimated));let i=y*W+x;g[i]=Math.min(255,Math.round(gray[i]*gain));c[i]=Math.max(-255,Math.min(255,Math.round(chroma[i]*gain)))}
+ return {gray:g,chroma:c};
+}
+
+/* Alpha 2: local, labelled-image prototype classifier, no remote inference. */
+const LS=112,PS=32,FS=20,FL=FS*FS*2,MAX_SAMPLES=20,MIN_SAMPLES=3,GOOD_SAMPLES=5,PROFILE_KEY="dice-balance-lab-alpha2-profiles-v1";
+function encodeBytes(a){let s="";for(let i=0;i<a.length;i+=4096)s+=String.fromCharCode(...a.subarray(i,i+4096));return btoa(s)}
+function decodeBytes(s){const raw=atob(s),a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a}
+function smallScene(gray,chroma){const g=new Uint8Array(LS*LS),c=new Int16Array(g.length);for(let y=0;y<LS;y++)for(let x=0;x<LS;x++){const i=y*LS+x,k=y*2*W+x*2;g[i]=(gray[k]+gray[k+1]+gray[k+W]+gray[k+W+1]+2)>>2;c[i]=Math.round((chroma[k]+chroma[k+1]+chroma[k+W]+chroma[k+W+1])/4)}return {g,c}}
+function packScene(scene){const col=new Uint8Array(scene.c.length);for(let i=0;i<col.length;i++)col[i]=Math.max(0,Math.min(255,scene.c[i]+128));return {g:encodeBytes(scene.g),c:encodeBytes(col)}}
+function unpackScene(bg){if(!bg)return null;try{const g=decodeBytes(bg.g),colors=decodeBytes(bg.c);if(g.length!==LS*LS||colors.length!==g.length)return null;const c=new Int16Array(g.length);for(let i=0;i<c.length;i++)c[i]=colors[i]-128;return {g,c}}catch{return null}}
+function median(a){a.sort((x,y)=>x-y);return a[Math.floor(a.length/2)]||0}
+function sampleBilinear(a,d,x,y,fallback=128){if(x<0||y<0||x>d-1||y>d-1)return fallback;const x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(d-1,x0+1),y1=Math.min(d-1,y0+1),u=x-x0,v=y-y0;return a[y0*d+x0]*(1-u)*(1-v)+a[y0*d+x1]*u*(1-v)+a[y1*d+x0]*(1-u)*v+a[y1*d+x1]*u*v}
+function morphologySmall(mask,dilate,times){for(let j=0;j<times;j++){const out=new Uint8Array(mask.length);for(let y=1;y<LS-1;y++)for(let x=1;x<LS-1;x++){const i=y*LS+x;out[i]=dilate?(mask[i]|mask[i-1]|mask[i+1]|mask[i-LS]|mask[i+LS]):(mask[i]&mask[i-1]&mask[i+1]&mask[i-LS]&mask[i+LS])}mask=out}return mask}
+function extractLearnedPatch(scene,background,fixed=false){
+ if(!background)return null;
+ const a=[],b=[];for(let y=0;y<LS;y+=3)for(let x=0;x<LS;x+=3){if(x<12||x>LS-13||y<12||y>LS-13){const i=y*LS+x;a.push(scene.g[i]-background.g[i]);b.push(scene.c[i]-background.c[i])}}
+ const offset=median(a),colOffset=median(b),noise=median(a.map(x=>Math.abs(x-offset)));
+ if(Math.abs(offset)>65||noise>22)return null;
+ const limit=Math.max(11,noise*2.7+7),mask=new Uint8Array(scene.g.length),residual=new Uint8Array(mask.length);let pixels=0;
+ for(let y=0;y<LS;y++)for(let x=0;x<LS;x++){const i=y*LS+x,light=scene.g[i]-background.g[i]-offset,color=scene.c[i]-background.c[i]-colOffset;residual[i]=Math.max(0,Math.min(255,128+light));if(x>2&&x<LS-3&&y>2&&y<LS-3&&(Math.abs(light)>limit||Math.abs(color)>Math.max(10,limit*.68))){mask[i]=1;pixels++}}
+ if(pixels<38||pixels>mask.length*.58)return null;
+ const merged=morphologySmall(morphologySmall(mask,true,3),false,1),comps=components(merged,LS,LS).filter(c=>c.area>=20&&c.w>=4&&c.h>=4);
+ comps.sort((a,b)=>{const rank=c=>c.area*(1-.50*Math.min(1,Math.hypot(c.cx-LS/2,c.cy-LS/2)/(LS*.65)));return rank(b)-rank(a)});
+ if(!comps.length)return null;const main=comps[0];if(main.area>LS*LS*.66)return null;
+ let px=[],py=[];
+ if(fixed){
+  for(let y=22;y<90;y++)for(let x=22;x<90;x++)if(mask[y*LS+x]){px.push(x);py.push(y)}
+  if(px.length<38||px.length<pixels*.58)return null;
+ }else{
+  const minx=Math.max(0,main.x-15),maxx=Math.min(LS-1,main.x+main.w+15),miny=Math.max(0,main.y-15),maxy=Math.min(LS-1,main.y+main.h+15);
+  for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++)if(mask[y*LS+x]){px.push(x);py.push(y)}
+  if(px.length<38||px.length<pixels*.50)return null;
+ }
+ let cx,cy,side;
+ if(fixed){cx=cy=(LS-1)/2;side=52}
+ else{
+  // estimate actual die side rather than the larger axis-aligned diagonal
+  let best=null;
+  for(let j=0;j<6;j++){const angle=j*Math.PI/12,u=Math.cos(angle),v=Math.sin(angle);let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+   for(let i=0;i<px.length;i++){const x=px[i]*u+py[i]*v,y=-px[i]*v+py[i]*u;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+   const w=r-l+1,h=b-t+1,area=w*h;if(best===null||area<best.area){let x=(l+r)/2,y=(t+b)/2;best={area,w,h,x:x*u-y*v,y:x*v+y*u}}
+  }
+  if(!best||Math.min(best.w,best.h)<11||Math.max(best.w,best.h)/Math.min(best.w,best.h)>2.35)return null;
+  cx=best.x;cy=best.y;side=Math.max(best.w,best.h);if(side>85||side<15)return null;
+  if(cx-side*.52<1||cx+side*.52>LS-2||cy-side*.52<1||cy+side*.52>LS-2)return null;
+ }
+ const patchSize=side*1.44,patchG=new Uint8Array(PS*PS),patchD=new Uint8Array(PS*PS);
+ const center=(PS-1)/2;
+ for(let y=0;y<PS;y++)for(let x=0;x<PS;x++){const i=y*PS+x,xx=cx+(x-center)*patchSize/PS,yy=cy+(y-center)*patchSize/PS;patchG[i]=Math.round(sampleBilinear(scene.g,LS,xx,yy,190));patchD[i]=Math.round(sampleBilinear(residual,LS,xx,yy,128))}
+ return {g:patchG,d:patchD,body:{x:Math.max(0,(cx-side/2)*2),y:Math.max(0,(cy-side/2)*2),w:side*2,h:side*2}};
+}
+function patchFeature(patch,angle=0,scale=1){
+ const n=FS*FS,gray=new Float32Array(n),diff=new Float32Array(n),weights=new Float32Array(n),u=Math.cos(angle),v=Math.sin(angle),mid=(FS-1)/2,pm=(PS-1)/2;let sumw=0,sg=0,sd=0;
+ for(let y=0;y<FS;y++)for(let x=0;x<FS;x++){
+  const i=y*FS+x,dx=(x-mid)/mid,dy=(y-mid)/mid,rr=Math.hypot(dx,dy),weight=rr>.76?0:Math.min(1,(.76-rr)*7);
+  weights[i]=weight;const xx=pm+(dx*u-dy*v)*pm*.92*scale,yy=pm+(dx*v+dy*u)*pm*.92*scale;
+  const g=sampleBilinear(patch.g,PS,xx,yy,180),d=sampleBilinear(patch.d,PS,xx,yy,128);
+  gray[i]=g;diff[i]=d;sumw+=weight;sg+=g*weight;sd+=d*weight
+ }
+ const mg=sg/sumw,md=sd/sumw;let ng=0,nd=0;
+ for(let i=0;i<n;i++){gray[i]=(gray[i]-mg)*Math.sqrt(weights[i]);diff[i]=(diff[i]-md)*Math.sqrt(weights[i]);ng+=gray[i]**2;nd+=diff[i]**2}
+ if(ng<100||nd<100)return null;
+ const out=new Float32Array(FL),fg=Math.sqrt(.40/ng),fd=Math.sqrt(.60/nd);
+ for(let i=0;i<n;i++){out[i]=gray[i]*fg;out[n+i]=diff[i]*fd}
+ return out
+}
+function encodeFeature(f){const a=new Uint8Array(f.length);for(let i=0;i<a.length;i++)a[i]=Math.max(0,Math.min(255,Math.round(f[i]*850)+128));return encodeBytes(a)}
+function decodeFeature(s){const a=decodeBytes(s);if(a.length!==FL)return null;const f=new Float32Array(FL);let norm=0;for(let i=0;i<a.length;i++){f[i]=(a[i]-128)/850;norm+=f[i]**2}if(!norm)return null;norm=Math.sqrt(norm);for(let i=0;i<f.length;i++)f[i]/=norm;return f}
+const featureCache=new Map();
+function cachedFeature(s){if(featureCache.has(s))return featureCache.get(s);let f=null;try{f=decodeFeature(s)}catch{}if(featureCache.size>1000)featureCache.clear();featureCache.set(s,f);return f}
+function dotFeature(a,b){let sum=0;for(let i=0;i<FL;i++)sum+=a[i]*b[i];return sum}
+function classifyPatch(patch,samples){
+ if(!patch||!samples.length)return null;
+ const prepared=samples.map(s=>({n:s.n,f:cachedFeature(s.f)})).filter(s=>s.f);
+ if(!prepared.length)return null;
+ const scores=new Float32Array(prepared.length);scores.fill(-1);
+ // Match at several rotations and scales. This is a prototype classifier,
+ // not an assumed neural network or cloud service.
+ for(const scale of [.84,1,1.16])for(let a=0;a<24;a++){
+  const f=patchFeature(patch,a*Math.PI/12,scale);if(!f)continue;
+  for(let i=0;i<prepared.length;i++){const d=dotFeature(f,prepared[i].f);if(d>scores[i])scores[i]=d}
+ }
+ const first=new Float32Array(6),second=new Float32Array(6);first.fill(-1);second.fill(-1);
+ for(let i=0;i<scores.length;i++){let k=prepared[i].n-1,s=scores[i];if(s>first[k]){second[k]=first[k];first[k]=s}else if(s>second[k])second[k]=s}
+ const ranks=Array.from(first,(v,i)=>({n:i+1,s:v<0?-1:second[i]>=0?v*.87+second[i]*.13:v})).sort((a,b)=>b.s-a.s);
+ const top=ranks[0],margin=top.s-ranks[1].s;
+ // Prevent unknown images from being treated as an unambiguous roll.
+ if(top.s<.39||margin<.018)return null;
+ return {value:top.n,score:top.s,margin,strong:top.s>=.58&&margin>=.085}
+}
+function makeProfile(name){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,bg:null,samples:[],checks:[],fixed:false}}
+let profilesDB;try{profilesDB=JSON.parse(localStorage.getItem(PROFILE_KEY))}catch{}
+if(!profilesDB||!Array.isArray(profilesDB.profiles))profilesDB={profiles:[],active:null,useProfile:false,learnCorrections:true};
+let profile=profilesDB.profiles.find(p=>p.id===profilesDB.active)||profilesDB.profiles[0]||null;
+let background=unpackScene(profile?.bg),calibrating=false,calStage="train",latestScene=null,latestPatch=null,latestPrediction=null,stableFrames=0,calLocked=false,calMovement=0,calLastSample=null,calLastCheck=null,learnedTick=0,learnedResult=null,pendingPatch=null,pendingProfile=null;
+const rollImageCache=new Map();
+function rememberRollImage(roll,p,patch,sampleId=null){if(!roll||!p||!patch)return;rollImageCache.set(roll,{profile:p.id,patch,sampleId});while(rollImageCache.size>30)rollImageCache.delete(rollImageCache.keys().next().value)}
+function saveProfiles(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profilesDB));return true}catch{toast("Profil konnte nicht gespeichert werden – Browserspeicher voll?");return false}}
+function countsFor(p){const a=[0,0,0,0,0,0];for(const s of p?.samples||[])if(s.n>=1&&s.n<=6)a[s.n-1]++;return a}
+function ready(p){return !!p&&!!p.bg&&countsFor(p).every(n=>n>=MIN_SAMPLES)}
+function validationStats(p){const checks=p?.checks||[],byFace=[0,0,0,0,0,0];let correct=0,strong=0,strongWrong=0;for(const c of checks){byFace[c.actual-1]++;if(c.actual===c.predicted)correct++;if(c.strong){strong++;if(c.actual!==c.predicted)strongWrong++}}return {total:checks.length,correct,byFace,strong,strongWrong}}
+function autoReady(p){const v=validationStats(p);return ready(p)&&countsFor(p).every(n=>n>=GOOD_SAMPLES)&&v.total>=24&&v.byFace.every(n=>n>=2)&&v.correct/v.total>=.90&&v.strong>=18&&v.strongWrong===0}
+function updateProfileUI(){
+ const active=!!profile;
+ for(const id of ["calProfile","learnedProfile"]){const elem=$(id);elem.replaceChildren();if(!profilesDB.profiles.length){const o=document.createElement("option");o.value="";o.textContent="Noch kein Profil";elem.append(o)}for(const p of profilesDB.profiles){const o=document.createElement("option");o.value=p.id;o.textContent=p.name;elem.append(o)}elem.value=profile?.id||""}
+ $("calRename").disabled=!active;$("calDelete").disabled=!active;$("calCrop").disabled=!active;$("calCrop").value=profile?.fixed?"fixed":"auto";
+ $("calBg").textContent=profile?.bg?"Unterlage neu aufnehmen":"Leere Unterlage aufnehmen";
+ $("calBg").disabled=!active||!stream||!latestScene||stableFrames<3;
+ $("calUse").disabled=!ready(profile);$("calValidate").disabled=!ready(profile);
+ $("calValidate").textContent=calStage==="validate"?"Weiter trainieren":"Erkennung prüfen";$("calPrediction").hidden=calStage!=="validate";
+ $("calUse").textContent="Profil zum Würfeltest nutzen";
+ $("learnedInfo").textContent=profile?(ready(profile)?profile.name+" · "+(autoReady(profile)?"Für Automatik freigegeben":"Bestätigung erforderlich"):"Mindestens 3 Beispiele pro Augenzahl aufnehmen."):"Erstelle zuerst ein Kalibrierungsprofil.";
+ $("learnCorrections").checked=profilesDB.learnCorrections!==false;
+ if(calibrating){
+  const c=countsFor(profile),v=validationStats(profile),total=c.reduce((a,b)=>a+b,0);
+  $("activeSeries").textContent=profile?.name||"Kein Profil";$("scanTotal").textContent=calStage==="validate"?v.correct+" / "+v.total+" richtig":total+" Beispiele";
+  $("entryHeading").textContent=calStage==="validate"?"Tatsächliche Augenzahl prüfen":"Tatsächliche Augenzahl speichern";
+  $("last").textContent=calStage==="validate"?(v.total?fmt(v.correct/v.total*100,0)+" % richtig":"Noch keine Prüfung"):(calLastSample?"Zuletzt: "+calLastSample.n:"Keine Testwürfe");
+  for(let i=0;i<6;i++){$("manual").children[i].querySelector(".key-count").textContent=c[i]+"/"+GOOD_SAMPLES;$("manual").children[i].querySelector(".key-count").hidden=calStage==="validate"}$("calCounts").replaceChildren();c.forEach((value,i)=>{const el=document.createElement("div");el.className="cal-count"+(value>=GOOD_SAMPLES?" complete":value>=MIN_SAMPLES?" partial":"");el.appendChild(makeDie(i+1));const stat=document.createElement("strong");stat.textContent=value+" / "+GOOD_SAMPLES;el.appendChild(stat);$("calCounts").appendChild(el)});
+  let msg;if(!profile?.bg)msg="Handy fest senkrecht ausrichten, Würfel entfernen und die leere matte Unterlage aufnehmen. Danach Kamera und Unterlage nicht verschieben.";
+  else if(calStage==="validate")msg="Würfle unabhängig weiter. Trage die echte Augenzahl ein, auch wenn die Erkennung falsch ist oder nichts erkennt.";
+  else if(!ready(profile))msg="Würfle oder drehe den Würfel und tippe die tatsächliche Augenzahl an. Für jede Seite mindestens 3, besser 5–10 Aufnahmen.";
+  else msg="Profil ist bereit für einen bestätigten Test. Für Automatik: mindestens 5 pro Seite und eine unabhängige Prüfung.";
+  $("calInstruction").textContent=msg;$("calValidation").textContent=v.total?fmt(v.correct/v.total*100,0)+" % richtig bei "+v.total+" Prüfwürfen. "+(autoReady(profile)?"Automatik freigegeben.":"Automatik noch nicht freigegeben."):"Prüfung: mindestens 24 unabhängige Würfe, mindestens 2 pro Seite, mindestens 90 % richtig und mindestens 18 eindeutige richtige Vorhersagen ohne falsche eindeutige Vorhersage.";
+  $("undo").disabled=calStage==="validate"?!calLastCheck:!calLastSample;
+ }
+}
+function selectProfile(p){
+ profile=p;profilesDB.active=p?.id||null;background=unpackScene(p?.bg);calLastSample=null;calLastCheck=null;calLocked=false;calStage="train";saveProfiles();resetDetection();updateProfileUI()
+}
+function createProfile(name){const p=makeProfile(name);profilesDB.profiles.push(p);selectProfile(p);return p}
+function toggleCalibration(on){
+ calibrating=on;calStage="train";calLastSample=null;calLastCheck=null;calLocked=false;calMovement=0;resetDetection();
+ if(on&&!profile)createProfile("Würfelprofil 1");
+ $("testTab").classList.toggle("selected",!on);$("trainTab").classList.toggle("selected",on);$("testTab").setAttribute("aria-pressed",String(!on));$("trainTab").setAttribute("aria-pressed",String(on));
+ $("layout").classList.toggle("calibrating",on);$("calSetup").hidden=!on;$("calControls").hidden=!on;$("calModel").hidden=!on;$("testOnly").hidden=on;
+ $("entryHeading").textContent=on?"Tatsächliche Augenzahl speichern":"Augenzahl eintragen";
+ if(!on){for(const b of $("manual").children){b.disabled=false;b.querySelector(".key-count").hidden=true}options();render()}else{for(const b of $("manual").children)b.disabled=true;updateProfileUI()}
+ if(stream)status(on?"Kalibrierung – leere Unterlage aufnehmen oder Würfel platzieren":"Bereit zum Erfassen","good")
+}
+function showPolarity(){
+ const m=$("polarity").value,marble=m==="marble",learned=m==="learned";
+ $("sensitivityField").hidden=!marble;$("shadowField").hidden=!marble;$("learnedField").hidden=!learned;
+ $("diceHint").textContent=learned?"Gelerntes Profil: Kamera und Würfelfläche wie bei der Kalibrierung verwenden. Unklare Vorhersagen immer bestätigen.":marble?"Für deine dunkel marmorierten Würfel: helle, einfarbige Unterlage und möglichst gleichmäßiges Licht.":"Am besten matte, kontrastreiche Würfel nutzen. Nur das obere Würfelgesicht zählt.";
+ profilesDB.useProfile=learned;saveProfiles();resetDetection();updateProfileUI()
+}
+function addTraining(p,n,patch){
+ if(!p||!patch||n<1||n>6)return false;
+ const f=patchFeature(patch);if(!f)return false;const encoded=encodeFeature(f),existing=p.samples.filter(s=>s.n===n);
+ if(existing.some(s=>s.f===encoded))return false;
+ const sample={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,f:encoded};
+ if(existing.length>=MAX_SAMPLES){const old=existing[0];p.samples=p.samples.filter(s=>s!==old)}
+ p.samples.push(sample);p.checks=[];if(!saveProfiles()){p.samples=p.samples.filter(s=>s!==sample);return false}
+ return sample;
+}
+function handleLabel(n){
+ if(!calibrating){
+  let image=null,learnProfile=null,sampleId=null;
+  if($("polarity").value==="learned"&&profile&&stream){
+   image=pendingPatch||(stableFrames>=3?latestPatch:null);learnProfile=profile;
+   // Only human-labelled corrections are used. Never learn from an automatic guess.
+   if(image&&profilesDB.learnCorrections!==false&&(pending===null||pending!==n)&&!locked){const sample=addTraining(profile,n,image);sampleId=sample?.id||null;if(sample){toast("Korrektur gelernt · Profil neu prüfen");updateProfileUI()}}
+  }
+  const was=pending;if(stream)lockScan();addRoll(n,was!==null&&was!==n?"corrected":"manual");
+  if(image)rememberRollImage(series.rolls.at(-1),learnProfile,image,sampleId);
+  return;
+ }
+ if(!profile?.bg){toast("Zuerst die leere Unterlage aufnehmen");return}
+ if(!stream||(!latestPatch&&calStage!=="validate")||stableFrames<3||calLocked){toast(calLocked?"Neuen Wurf ausruhen lassen":"Würfel ruhig und vollständig ins Quadrat legen");return}
+ if(calStage==="validate"){
+  const check={actual:n,predicted:latestPrediction?.value||0,strong:!!latestPrediction?.strong,at:Date.now()};
+  profile.checks.push(check);calLastCheck=check;saveProfiles();toast(check.predicted===n?"Richtig: "+n:check.predicted?"Tatsächlich "+n+" · erkannt "+check.predicted:"Tatsächlich "+n+" · nicht erkannt");
+ }else{
+  const sample=addTraining(profile,n,latestPatch);if(!sample){toast("Aufnahme nicht gespeichert – Würfel anders positionieren");return}calLastSample=sample;toast("Augenzahl "+n+" gelernt")
+ }
+ calLocked=true;calMovement=0;latestPatch=null;latestPrediction=null;stableFrames=0;updateProfileUI();status("Gespeichert – Würfel neu werfen","good")
+}
+function undoCalibration(){
+ if(calStage==="validate"&&calLastCheck){profile.checks=profile.checks.filter(c=>c!==calLastCheck);calLastCheck=null}
+ else if(calLastSample){profile.samples=profile.samples.filter(s=>s.id!==calLastSample.id);profile.checks=[];calLastSample=null}
+ else return;
+ saveProfiles();calLocked=false;calMovement=0;updateProfileUI();toast("Letzte Kalibrierungseingabe entfernt")
+}
+function wireLearning(){
+ $("testTab").onclick=()=>toggleCalibration(false);$("trainTab").onclick=()=>toggleCalibration(true);
+ $("calProfile").onchange=()=>selectProfile(profilesDB.profiles.find(p=>p.id===$("calProfile").value));
+ $("learnedProfile").onchange=()=>selectProfile(profilesDB.profiles.find(p=>p.id===$("learnedProfile").value));
+ $("calNew").onclick=()=>openAdmin({title:"Neues Würfelprofil",message:"Ein separates Lernprofil für diesen Würfel anlegen.",name:"Würfelprofil "+(profilesDB.profiles.length+1),submit:"Anlegen",action:name=>{createProfile(name);toast("Würfelprofil angelegt")}});
+ $("calRename").onclick=()=>{if(!profile)return;const target=profile;openAdmin({title:"Würfelprofil umbenennen",name:target.name,action:name=>{target.name=name;saveProfiles();updateProfileUI();toast("Würfelprofil umbenannt")}})};
+ $("calDelete").onclick=()=>{if(!profile)return;const target=profile;openAdmin({title:"Würfelprofil löschen?",message:"Das Profil „"+target.name+"“ samt Lernbeispielen und Prüfwürfen wird endgültig gelöscht. Testserien bleiben erhalten.",submit:"Profil löschen",danger:true,action:()=>{profilesDB.profiles=profilesDB.profiles.filter(p=>p!==target);selectProfile(profilesDB.profiles[0]||null);toast("Würfelprofil gelöscht")}})};
+ $("calCrop").onchange=()=>{if(!profile)return;const target=profile,fixed=$("calCrop").value==="fixed";if(fixed===target.fixed)return;const apply=()=>{target.fixed=fixed;target.samples=[];target.checks=[];calLastSample=null;calLastCheck=null;saveProfiles();resetDetection();updateProfileUI();toast("Bildausschnitt geändert")};if(target.samples.length){$("calCrop").value=target.fixed?"fixed":"auto";openAdmin({title:"Bildausschnitt ändern?",message:"Die bisherigen Lernbeispiele und Prüfungen passen dann nicht mehr und werden entfernt.",submit:"Ausschnitt ändern",danger:true,action:apply})}else apply()};
+ $("calBg").onclick=()=>{if(!profile||!latestScene||stableFrames<3)return;profile.bg=packScene(latestScene);background=unpackScene(profile.bg);profile.checks=[];saveProfiles();calLocked=false;calMovement=0;latestPatch=null;calLastCheck=null;resetDetection();updateProfileUI();toast("Leere Unterlage gespeichert")};
+ $("calUse").onclick=()=>{if(!ready(profile))return;$("polarity").value="learned";$("auto").value="confirm";showPolarity();toggleCalibration(false);toast("Profil aktiv – zunächst bestätigen")};
+ $("calValidate").onclick=()=>{if(!ready(profile))return;calStage=calStage==="train"?"validate":"train";calLocked=false;calMovement=0;calLastCheck=null;resetDetection();updateProfileUI()};
+ $("learnCorrections").onchange=()=>{profilesDB.learnCorrections=$("learnCorrections").checked;saveProfiles()};
+ if(profilesDB.useProfile&&ready(profile))$("polarity").value="learned";
+ showPolarity();updateProfileUI();
+}
+
+let stream=null,loop=null,previousGray=null,stable=0,stableValue=0,pending=null,locked=false,motionFrames=0,absenceFrames=0,scanAt=0,starting=false;
+const video=$("video"),overlay=$("overlay"),ov=overlay.getContext("2d");
+function status(t,kind=""){$("cameraStatus").textContent=t;$("cameraStatus").className="camera-status "+kind}
+function clearPending(){pending=null;pendingPatch=null;pendingProfile=null;$("pending").hidden=true}
+function resetDetection(){clearPending();latestScene=null;latestPatch=null;latestPrediction=null;stableFrames=0;learnedResult=null;learnedTick=0;calLocked=false;calMovement=0;stable=0;stableValue=0;locked=false;motionFrames=0;absenceFrames=0;previousGray=null;scanAt=0;if(stream)status("Bereit zum Erfassen","good")}
+function lockScan(){clearPending();locked=true;motionFrames=0;absenceFrames=0;stable=0;stableValue=0;status("Erfasst – Würfel neu werfen","good")}
+$("accept").onclick=()=>{if(pending!==null){const n=pending,image=pendingPatch,p=pendingProfile;lockScan();addRoll(n,"camera");if(image&&p)rememberRollImage(series.rolls.at(-1),p,image)}};
+$("reject").onclick=()=>{lockScan();status("Verworfen – Würfel neu werfen","wait")};
+$("polarity").onchange=showPolarity;$("sensitivity").onchange=resetDetection;$("shadowMode").onchange=resetDetection;$("auto").onchange=resetDetection;$("rearm").onclick=()=>{if(stream){resetDetection();updateProfileUI()}};
+function drawOverlay(cropRect,result,motion){const rect=overlay.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),dw=Math.round(rect.width*dpr),dh=Math.round(rect.height*dpr);if(overlay.width!==dw||overlay.height!==dh){overlay.width=dw;overlay.height=dh}ov.clearRect(0,0,dw,dh);const scale=Math.max(dw/video.videoWidth,dh/video.videoHeight),offsetX=(dw-video.videoWidth*scale)/2,offsetY=(dh-video.videoHeight*scale)/2;const x=offsetX+cropRect.x*scale,y=offsetY+cropRect.y*scale,s=cropRect.size*scale;
+ ov.fillStyle="#00000032";ov.fillRect(0,0,dw,y);ov.fillRect(0,y,x,s);ov.fillRect(x+s,y,dw-x-s,s);ov.fillRect(0,y+s,dw,dh-y-s);
+ ov.strokeStyle=result&&!motion?"#69e0b7":"#f0f3f5aa";ov.lineWidth=2*dpr;ov.setLineDash([6*dpr,5*dpr]);ov.strokeRect(x,y,s,s);ov.setLineDash([]);
+ if(result?.body){const ratio=s/W,b=result.body;ov.lineWidth=1.5*dpr;ov.strokeStyle="#69e0b7";ov.strokeRect(x+b.x*ratio,y+b.y*ratio,b.w*ratio,b.h*ratio);for(const p of result.pips){ov.beginPath();ov.arc(x+p.cx*ratio,y+p.cy*ratio,Math.max(p.w,p.h)*ratio*.64,0,Math.PI*2);ov.stroke()}}
+}
+function scan(now){if(!stream)return;loop=requestAnimationFrame(scan);if(adminDialog.open)return;if(now-scanAt<105||video.readyState<2||!video.videoWidth)return;scanAt=now;
+ const rect=overlay.getBoundingClientRect();const scale=Math.max(rect.width/video.videoWidth,rect.height/video.videoHeight);const size=Math.min(rect.width,rect.height)*.87/scale;const crop={x:(video.videoWidth-size)/2,y:(video.videoHeight-size)/2,size};ctx.drawImage(video,crop.x,crop.y,size,size,0,0,W,H);const pixels=ctx.getImageData(0,0,W,H).data,gray=new Uint8Array(W*H),chroma=new Int16Array(W*H);for(let i=0,j=0;i<gray.length;i++,j+=4){gray[i]=(pixels[j]*77+pixels[j+1]*150+pixels[j+2]*29)>>8;chroma[i]=pixels[j+1]-pixels[j+2]}
+ let delta=0,changed=0;if(previousGray){for(let i=0;i<gray.length;i+=4){const d=Math.abs(gray[i]-previousGray[i]);delta+=d;if(d>28)changed++}delta/=gray.length/4;changed/=gray.length/4}previousGray=gray;
+ const motion=delta>4.5||changed>.045;let res=null,shadowed=false;const learned=$("polarity").value==="learned";
+ if(calibrating||learned){
+  latestScene=smallScene(gray,chroma);if(motion){stableFrames=0;latestPatch=null;latestPrediction=null;learnedResult=null;learnedTick=0}else stableFrames++;
+  if(!motion&&background&&stableFrames>=2){latestPatch=extractLearnedPatch(latestScene,background,!!profile?.fixed);if(!latestPatch){latestPrediction=null;learnedResult=null}
+   if(latestPatch&&ready(profile)&&(!calibrating||calStage==="validate")&&stableFrames>=3){
+    if(learnedTick++%3===0||!learnedResult){learnedResult=classifyPatch(latestPatch,profile.samples)}latestPrediction=learnedResult;
+   }
+  }else if(!motion&&(!background||stableFrames<2)){latestPatch=null;latestPrediction=null;learnedResult=null}
+  if(calibrating){
+   const outline=latestPatch?{body:latestPatch.body,pips:[]}:profile?.fixed?{body:{x:60,y:60,w:104,h:104},pips:[]}:null;
+   drawOverlay(crop,outline,motion);
+   $("calBg").disabled=!stream||!profile||!latestScene||stableFrames<3;
+   if(calLocked){if(motion||(!latestPatch&&stableFrames>=3))calMovement++;if(calMovement>=2){calLocked=false;calMovement=0;stableFrames=0;learnedResult=null} }
+   const trainReady=!!profile?.bg&&stableFrames>=3&&!calLocked&&(calStage==="validate"||!!latestPatch);
+   for(const b of $("manual").children)b.disabled=!trainReady;
+   $("calPrediction").hidden=calStage!=="validate";
+   if(calStage==="validate")$("calPrediction").textContent=calLocked?"Prüfwurf gespeichert":latestPrediction?"Vorschlag: "+latestPrediction.value+(latestPrediction.strong?" · eindeutig":" · unsicher"):"Noch keine eindeutige Erkennung";
+   if(!profile?.bg)status("Leere Unterlage aufnehmen","wait");
+   else if(calLocked)status("Gespeichert – Würfel neu werfen","good");
+   else if(motion||stableFrames<3)status("Warte auf Stillstand","wait");
+   else if(calStage==="validate")status("Tatsächliche Augenzahl antippen","good");
+   else if(latestPatch)status("Würfel erkannt – Augenzahl antippen","good");
+   else status("Würfel nicht gefunden – mittig platzieren oder festen Mittelpunkt wählen","wait");
+   return;
+  }
+  if(latestPatch&&latestPrediction)res={...latestPrediction,body:latestPatch.body,pips:[]};
+ }else if(!motion){if($("polarity").value==="marble"){
+   const sensitivity=Number($("sensitivity").value);
+   const norm=$("shadowMode").value==="on"?shadowCorrect(gray,chroma):null;
+   if(norm){shadowed=true;const corrected=detectMarble(norm.gray,norm.chroma,sensitivity);res=corrected?.votes>=2?corrected:null}else res=detectMarble(gray,chroma,sensitivity);
+ }else res=detect(gray,$("polarity").value)}
+ drawOverlay(crop,res||(learned&&latestPatch?{body:latestPatch.body,pips:[]}:null),motion);
+ if(pending!==null)return;
+ if(locked){if(motion){motionFrames++;absenceFrames=0;stable=0}else if(learned?!latestPatch:!res){absenceFrames++;motionFrames=0}else{absenceFrames=0;motionFrames=0}if(motionFrames>=2||absenceFrames>=3){locked=false;motionFrames=0;absenceFrames=0;stable=0;stableValue=0;learnedResult=null;status("Neuen Wurf ausruhen lassen","wait")}else status("Erfasst: "+(series.rolls.at(-1)?.n??"–")+" – Würfel neu werfen","good");return}
+ if(motion||!res){stable=0;stableValue=0;status(motion?"Bewegung – warte auf Stillstand":learned&&!ready(profile)?"Profil zuerst kalibrieren":learned?"Keine eindeutige Erkennung – Augenzahl manuell prüfen":shadowed?"Schatten – Augenzahl manuell prüfen":"Würfel nicht eindeutig erkannt","wait");return}
+ if(res.value!==stableValue){stableValue=res.value;stable=1}else stable++;
+ if(stable<6){status("Prüfe Augenzahl "+res.value+" …","wait");return}
+ const canAuto=$("auto").value==="auto"&&!shadowed&&(!learned||(autoReady(profile)&&res.strong));
+ if(canAuto){const image=learned?latestPatch:null,p=profile;lockScan();addRoll(res.value,"camera");if(image)rememberRollImage(series.rolls.at(-1),p,image)}
+ else{pending=res.value;pendingPatch=learned?latestPatch:null;pendingProfile=learned?profile:null;$("candidate").textContent=res.value;$("pending").hidden=false;status(shadowed?"Schatten korrigiert – bitte Augenzahl bestätigen":learned&&!res.strong?"Unsicherer Profilvorschlag – bitte prüfen":learned&&!autoReady(profile)?"Profilvorschlag – bitte bestätigen":"Augenzahl "+res.value+" erkannt – bitte bestätigen","good")}
+}
+
+async function startCamera(){if(stream||starting)return;starting=true;$("start").disabled=true;$("startQuick").disabled=true;status("Kamera wird geöffnet …","wait");try{if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error("Kamera benötigt HTTPS oder localhost. Öffne die App im normalen Browser.");stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;await video.play();$("videoBox").classList.add("active");$("start").textContent="Kamera stoppen";$("rearm").disabled=false;resetDetection();loop=requestAnimationFrame(scan);for(const track of stream.getVideoTracks())track.addEventListener("ended",()=>stopCamera("Kamera wurde beendet."),{once:true})}catch(e){stopCamera();const message=e.name==="NotAllowedError"?"Kamerazugriff abgelehnt. Bitte in den Browsereinstellungen erlauben.":e.name==="NotFoundError"?"Keine Kamera gefunden.":e.message||"Kamera konnte nicht gestartet werden.";status(message,"error")}finally{starting=false;$("start").disabled=false;$("startQuick").disabled=false}}
+function stopCamera(message="Kamera ausgeschaltet"){if(loop)cancelAnimationFrame(loop);loop=null;if(stream)for(const track of stream.getTracks())track.stop();stream=null;video.srcObject=null;$("videoBox").classList.remove("active");$("start").textContent="Kamera starten";$("rearm").disabled=true;resetDetection();status(message);if(calibrating){for(const b of $("manual").children)b.disabled=true;updateProfileUI()}}
+$("start").onclick=()=>stream?stopCamera():startCamera();$("startQuick").onclick=startCamera;window.addEventListener("pagehide",()=>stopCamera());document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream)stopCamera("Kamera pausiert – bei Bedarf neu starten.")});
+options();render();save();wireLearning();
+</script>
+</body></html>
